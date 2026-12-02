@@ -1,1 +1,532 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Personal OS v3 | Dynamic Knowledge & Execution</title>
+  <style>
+    :root {
+      --bg: #090d16; --card: #111827; --card-alt: #1e293b; --border: #283548;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #10b981; --green-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b; --amber-soft: rgba(245, 158, 11, 0.14);
+      --red: #ef4444; --red-soft: rgba(239, 68, 68, 0.14);
+      --purple: #a855f7; --purple-soft: rgba(168, 85, 247, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 14px 12px 90px; line-height: 1.45; }
+    
+    /* Header & Top Controls */
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .header h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+    .header .date { font-size: 0.78rem; color: var(--muted); }
+    .score-pill { font-size: 0.75rem; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: var(--green-soft); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+
+    .top-bar { display: flex; gap: 6px; margin-bottom: 12px; }
+    select, input[type="text"], textarea { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 0.85rem; outline: none; font-family: inherit; }
+    select { flex: 1; font-weight: 600; }
+    .btn { background: var(--card-alt); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 0.8rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+    .btn:active { transform: scale(0.97); }
+    .btn-accent { background: var(--accent); color: #090d16; border-color: var(--accent); font-weight: 700; }
+    .btn-green { background: var(--green); color: #090d16; border-color: var(--green); font-weight: 700; }
+    .btn-purple { background: var(--purple-soft); color: #e9d5ff; border-color: rgba(168,85,247,0.4); }
+
+    /* Cockpit Card */
+    .cockpit { background: linear-gradient(155deg, #131c31 0%, #0d1322 100%); border: 1px solid #2b3c56; border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+    .sec-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 800; color: var(--accent); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    
+    .north-star { background: rgba(15, 23, 42, 0.75); border-left: 3px solid var(--accent); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+    .north-star-label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+    .north-star-text { font-size: 0.88rem; font-weight: 600; color: #f1f5f9; white-space: pre-line; }
+
+    /* Energy & Timer */
+    .energy-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .energy-btn { background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 8px 4px; border-radius: 9px; font-size: 0.76rem; font-weight: 600; text-align: center; cursor: pointer; }
+    .energy-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    .timer-box { background: rgba(9, 13, 22, 0.7); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .timer-digits { font-size: 1.55rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+    .timer-sub { font-size: 0.68rem; color: var(--muted); }
+
+    /* Live News Feed */
+    .news-box { background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+    .news-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+    .news-tab { font-size: 0.72rem; padding: 4px 9px; border-radius: 6px; background: var(--card); border: 1px solid var(--border); color: var(--muted); cursor: pointer; }
+    .news-tab.active { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); font-weight: 700; }
+    .news-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    .news-item a { color: #e2e8f0; text-decoration: none; font-size: 0.81rem; font-weight: 500; display: block; line-height: 1.35; }
+    .news-item a:hover { color: var(--accent); }
+    .news-meta { font-size: 0.66rem; color: var(--muted); margin-top: 2px; }
+
+    /* Tickers */
+    .tickers { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .ticker { background: var(--card); border: 1px solid var(--border); color: var(--accent); font-size: 0.72rem; font-weight: 700; padding: 4px 8px; border-radius: 6px; text-decoration: none; }
+
+    /* KPIs */
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 8px; text-align: center; }
+    .kpi-val { font-size: 1.15rem; font-weight: 800; margin: 2px 0; }
+    .kpi-lbl { font-size: 0.66rem; color: var(--muted); text-transform: uppercase; }
+
+    /* Navigation Tabs */
+    .nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; position: sticky; top: 6px; z-index: 20; background: var(--bg); padding: 4px 0; }
+    .nav-btn { background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 10px 6px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; text-align: center; cursor: pointer; }
+    .nav-btn.active { background: var(--accent); color: #090d16; border-color: var(--accent); }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Cards & Checklists */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px; margin-bottom: 10px; }
+    .card.today { border: 1.5px solid var(--accent); }
+    .card-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .tag-row { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+    .pill-btn { font-size: 0.68rem; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); cursor: pointer; }
+    .pill-btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+    
+    .task-row { display: flex; align-items: flex-start; gap: 9px; padding: 7px 0; border-top: 1px solid rgba(40,53,72,0.5); }
+    .task-row.done { opacity: 0.45; text-decoration: line-through; }
+    .task-row input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--green); flex-shrink: 0; }
+    .task-time { font-size: 0.72rem; font-weight: 700; color: var(--accent); min-width: 78px; }
+    .task-desc { font-size: 0.83rem; flex: 1; }
+
+    /* Active Recall Flashcards */
+    .recall-card { background: linear-gradient(145deg, #162033, #0f172a); border: 1px solid #334155; border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+    .recall-q { font-size: 0.9rem; font-weight: 700; margin-bottom: 8px; color: #f8fafc; }
+    .recall-a { font-size: 0.83rem; color: #cbd5e1; background: rgba(9,13,22,0.6); padding: 10px; border-radius: 8px; border-left: 3px solid var(--green); display: none; margin-top: 8px; }
+    .recall-a.show { display: block; }
+
+    /* Shutdown */
+    .shutdown { background: linear-gradient(145deg, #1b1530, #111827); border: 1px solid rgba(168,85,247,0.4); border-radius: 14px; padding: 14px; margin-top: 16px; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <h1>Personal OS <span style="color:var(--accent);font-size:0.85rem;">v3</span></h1>
+      <div class="date" id="liveDate">Φόρτωση...</div>
+    </div>
+    <div class="score-pill" id="execScore">0% Εκτέλεση</div>
+  </div>
+
+  <div class="top-bar">
+    <select id="waveSelect" onchange="saveAll()">
+      <option value="w1">Κύμα 1: Εργασία #1 (10/12)</option>
+      <option value="w2">Κύμα 2: Εργασία #2 (17/1) + Οικονομετρία</option>
+      <option value="w3">Κύμα 3: Εξεταστική Ιανουαρίου</option>
+    </select>
+    <button class="btn btn-purple" onclick="copyDailyBriefPrompt()">📋 AI Prompt</button>
+  </div>
+
+  <!-- MORNING COCKPIT -->
+  <div class="cockpit">
+    <div class="sec-title">
+      <span>☀️ Morning Cockpit • Πρωινή Εκκίνηση</span>
+      <span id="streakBadge" style="color:var(--amber);">🔥 1d</span>
+    </div>
+
+    <div class="north-star">
+      <div class="north-star-label">#1 Προτεραιότητα Ημέρας (Από Χθεσινό Κλείσιμο)</div>
+      <div class="north-star-text" id="northStarDisplay">Off-screen 30' → Oracle Prep → 90' Εργασία Παραγώγων (10/12)</div>
+    </div>
+
+    <div style="font-size:0.72rem; color:var(--muted); margin-bottom:5px;">Επίπεδο Ενέργειας (Ρυθμίζει αυτόματα το Deep Work):</div>
+    <div class="energy-grid">
+      <div class="energy-btn" id="en-low" onclick="setEnergy('low')">🔋 Χαμηλή (45')</div>
+      <div class="energy-btn active" id="en-mid" onclick="setEnergy('mid')">⚡ Κανονική (75')</div>
+      <div class="energy-btn" id="en-high" onclick="setEnergy('high')">🚀 Φουλ (90')</div>
+    </div>
+
+    <div class="timer-box">
+      <div>
+        <div class="timer-sub">DEEP WORK TIMER (OFF-PHONE)</div>
+        <div class="timer-digits" id="timerDisplay">75:00</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-accent" id="timerBtn" onclick="toggleTimer()">Start</button>
+        <button class="btn" onclick="resetTimer()">Reset</button>
+      </div>
+    </div>
+
+    <!-- LIVE NEWS WIRE -->
+    <div class="news-box">
+      <div class="sec-title" style="margin-bottom:6px; color:var(--amber);">
+        <span>📡 Live Market & Geopolitics Wire</span>
+        <button class="btn" style="padding:3px 8px; font-size:0.68rem;" onclick="fetchLiveNews()">↻ Ανανέωση</button>
+      </div>
+      <div class="news-tabs">
+        <div class="news-tab active" id="ntab-markets" onclick="switchNews('markets')">Αγορές & Macro</div>
+        <div class="news-tab" id="ntab-world" onclick="switchNews('world')">Γεωπολιτική</div>
+        <div class="news-tab" id="ntab-tech" onclick="switchNews('tech')">Tech & AI</div>
+      </div>
+      <ul class="news-list" id="newsFeed">
+        <li class="news-meta">Φόρτωση ζωντανών επικεφαλίδων...</li>
+      </ul>
+      <div class="tickers">
+        <a class="ticker" href="https://finance.yahoo.com/quote/NVDA" target="_blank">NVDA</a>
+        <a class="ticker" href="https://finance.yahoo.com/quote/GOOGL" target="_blank">GOOGL</a>
+        <a class="ticker" href="https://finance.yahoo.com/quote/BRK-B" target="_blank">BRK.B</a>
+        <a class="ticker" href="https://finance.yahoo.com/quote/RR.L" target="_blank">RR.L</a>
+        <a class="ticker" href="https://finance.yahoo.com/quote/NEE" target="_blank">NEE</a>
+        <a class="ticker" href="https://finance.yahoo.com/quote/ORCL" target="_blank">ORCL</a>
+        <a class="ticker" href="https://finance.yahoo.com/quote/RKLB" target="_blank">RKLB</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-lbl">Εργασία #1</div>
+      <div class="kpi-val" id="d1" style="color:var(--amber);">--</div>
+      <div class="kpi-lbl">10 Δεκ</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Εργασία #2</div>
+      <div class="kpi-val" id="d2" style="color:var(--accent);">--</div>
+      <div class="kpi-lbl">17 Ιαν</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Οικονομετρία</div>
+      <div class="kpi-val" id="econPct" style="color:var(--green);">0%</div>
+      <div class="kpi-lbl">Ύλη</div>
+    </div>
+  </div>
+
+  <!-- NAVIGATION -->
+  <div class="nav">
+    <div class="nav-btn active" onclick="openTab('plan', this)">📅 Πρόγραμμα</div>
+    <div class="nav-btn" onclick="openTab('know', this)">🧠 Γνώση & Recall</div>
+    <div class="nav-btn" onclick="openTab('vault', this)">🗂️ Vault & Ύλη</div>
+  </div>
+
+  <!-- VIEW 1: DYNAMIC SCHEDULE -->
+  <div id="view-plan" class="view active">
+    <div id="scheduleRoot"></div>
+  </div>
+
+  <!-- VIEW 2: KNOWLEDGE & ACTIVE RECALL -->
+  <div id="view-know" class="view">
+    <div class="card">
+      <div class="sec-title" style="color:var(--green);">⚡ Active Recall (Έλεγχος Κατανόησης)</div>
+      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">Απάντησε νοερά πριν πατήσεις εμφάνιση. Πρόσθεσε δικές σου κάρτες από Οικονομετρία, Παράγωγα ή Finance.</p>
+      <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;">
+        <input type="text" id="newQ" placeholder="Ερώτηση (π.χ. Τι είναι η ετεροσκεδαστικότητα;)" />
+        <input type="text" id="newA" placeholder="Σύντομη απάντηση-κλειδί..." />
+        <button class="btn btn-green" onclick="addRecallCard()">+ Προσθήκη Κάρτας Γνώσης</button>
+      </div>
+      <div id="recallList"></div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: VAULT & ECONOMETRICS -->
+  <div id="view-vault" class="view">
+    <div class="card">
+      <div class="sec-title">📊 Πρόοδος Οικονομετρίας (Θεωρία • Κώδικας • Ερμηνεία)</div>
+      <div id="econList"></div>
+    </div>
+    <div class="card">
+      <div class="sec-title">📥 Quick Capture Vault (Ιδέες / Βιβλία / Μετοχές)</div>
+      <div style="display:flex; gap:6px; margin-bottom:10px;">
+        <select id="vTag" style="max-width:115px;">
+          <option value="Uni">Σχολή</option>
+          <option value="Market">Αγορές</option>
+          <option value="Book">Βιβλίο</option>
+          <option value="Tech">Tech/AI</option>
+        </select>
+        <input type="text" id="vText" placeholder="Καταχώρηση..." style="flex:1;" />
+        <button class="btn btn-accent" onclick="addVault()">+</button>
+      </div>
+      <div id="vaultList"></div>
+    </div>
+  </div>
+
+  <!-- EVENING SHUTDOWN -->
+  <div class="shutdown">
+    <div class="sec-title" style="color:#d8b4fe;">🌙 Evening Shutdown • Κλείσιμο Ημέρας</div>
+    <p style="font-size:0.76rem; color:var(--muted); margin-bottom:8px;">Όρισε από απόψε το #1 task και το πρόγραμμα του αυριανού πρωινού:</p>
+    <textarea id="tomorrowInput" rows="2" style="width:100%; margin-bottom:8px;" placeholder="Π.χ. Αύριο 09:30: 30' off-screen → 90' Οικονομετρία OLS → 12:00 Oracle Business Day"></textarea>
+    <button class="btn btn-green" style="width:100%;" onclick="saveTomorrow()">Κλείδωμα Αυριανού Στόχου</button>
+  </div>
+
+  <script>
+    const DAYS = [
+      { id: 'mon', name: 'Δευτέρα', def: ['game'] },
+      { id: 'tue', name: 'Τρίτη', def: ['shift'] },
+      { id: 'wed', name: 'Τετάρτη', def: ['shift', 'train'] },
+      { id: 'thu', name: 'Πέμπτη', def: ['uni', 'train'] },
+      { id: 'fri', name: 'Παρασκευή', def: ['train'] },
+      { id: 'sat', name: 'Σάββατο', def: ['shift', 'train'] },
+      { id: 'sun', name: 'Κυριακή', def: ['train'] }
+    ];
+
+    const ECON_TOPICS = [
+      '1. Απλή & Πολλαπλή Παλινδρόμηση (OLS & Υποθέσεις Gauss-Markov)',
+      '2. Έλεγχοι Υποθέσεων (t-stat, F-test, R² & Adjusted R²)',
+      '3. Ετεροσκεδαστικότητα (White / Breusch-Pagan & Robust SE)',
+      '4. Αυτοσυσχέτιση (Durbin-Watson & Χρονοσειρές)',
+      '5. Πολυσυγγραμμικότητα (VIF) & Λειτουργικές Μορφές (Log-Log)',
+      '6. Διωνυμικές Μεταβλητές (Dummy Variables) & Δομικές Αλλαγές'
+    ];
+
+    const DEFAULT_RECALL = [
+      { q: 'Πώς χρησιμοποιούνται τα FX Forwards για αντιστάθμιση συναλλαγματικού κινδύνου;', a: 'Κλειδώνουν σήμερα μια προκαθορισμένη ισοτιμία για μελλοντική ημερομηνία, εξαλείφοντας τη μεταβλητότητα των ταμειακών ροών (cash flow hedging).' },
+      { q: 'Ποιο είναι το βασικό ανταγωνιστικό πλεονέκτημα της Oracle (OCI) στο AI;', a: 'Υψηλής ταχύτητας GPU clusters (RDMA networking) με χαμηλότερο κόστος cloud και βαθιά ενσωμάτωση με εταιρικές βάσεις δεδομένων (Autonomous Database).' },
+      { q: 'Τι συμβαίνει στους εκτιμητές OLS όταν υπάρχει Ετεροσκεδαστικότητα;', a: 'Παραμένουν αμερόληπτοι (unbiased) και συνεπείς, αλλά παύουν να είναι BLUE (χάνουν την ελάχιστη διακύμανση) και τα standard errors είναι λανθασμένα.' }
+    ];
+
+    let state = JSON.parse(localStorage.getItem('pos_v3')) || {
+      dateStr: new Date().toDateString(),
+      energy: 'mid',
+      wave: 'w1',
+      target: "Off-screen 30' → Briefing → 90' Εργασία Παραγώγων (10/12) → Προπόνηση",
+      tags: {},
+      done: {},
+      econ: {},
+      recall: DEFAULT_RECALL,
+      vault: [{ tag: 'Uni', text: 'Εργασία Παραγώγων: Ανάλυση FX Options vs Forwards (10/12)' }]
+    };
+
+    // Daily auto-reset for checkboxes
+    if (state.dateStr !== new Date().toDateString()) {
+      state.done = {};
+      state.dateStr = new Date().toDateString();
+      saveAll(false);
+    }
+
+    DAYS.forEach(d => { if (!state.tags[d.id]) state.tags[d.id] = [...d.def]; });
+
+    function saveAll(rerender = true) {
+      state.wave = document.getElementById('waveSelect').value;
+      localStorage.setItem('pos_v3', JSON.stringify(state));
+      if (rerender) renderAll();
+    }
+
+    // Timer Logic
+    let secs = state.energy === 'low' ? 2700 : state.energy === 'high' ? 5400 : 4500;
+    let timerInt = null;
+    function setEnergy(lvl) {
+      state.energy = lvl;
+      clearInterval(timerInt); timerInt = null;
+      document.getElementById('timerBtn').textContent = 'Start';
+      secs = lvl === 'low' ? 2700 : lvl === 'high' ? 5400 : 4500;
+      updateTimerUI();
+      saveAll();
+    }
+    function updateTimerUI() {
+      const m = String(Math.floor(secs / 60)).padStart(2, '0');
+      const s = String(secs % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+      ['low','mid','high'].forEach(k => document.getElementById('en-'+k).classList.toggle('active', state.energy === k));
+    }
+    function toggleTimer() {
+      const btn = document.getElementById('timerBtn');
+      if (timerInt) { clearInterval(timerInt); timerInt = null; btn.textContent = 'Start'; }
+      else {
+        btn.textContent = 'Pause';
+        timerInt = setInterval(() => {
+          if (secs > 0) { secs--; updateTimerUI(); }
+          else { clearInterval(timerInt); alert('Ολοκληρώθηκε το Deep Work block!'); }
+        }, 1000);
+      }
+    }
+    function resetTimer() { setEnergy(state.energy); }
+
+    // Live News Wire (RSS to JSON)
+    let currentNewsCat = 'markets';
+    const FEEDS = {
+      markets: 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258',
+      world: 'https://feeds.bbci.co.uk/news/world/rss.xml',
+      tech: 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=19854910'
+    };
+
+    function switchNews(cat) {
+      currentNewsCat = cat;
+      ['markets','world','tech'].forEach(c => document.getElementById('ntab-'+c).classList.toggle('active', c === cat));
+      fetchLiveNews();
+    }
+
+    async function fetchLiveNews() {
+      const list = document.getElementById('newsFeed');
+      list.innerHTML = '<li class="news-meta">Συγχρονισμός ζωντανών ειδήσεων...</li>';
+      try {
+        const api = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(FEEDS[currentNewsCat])}`;
+        const res = await fetch(api);
+        const data = await res.json();
+        if (data.items && data.items.length) {
+          list.innerHTML = data.items.slice(0, 4).map(item => `
+            <li class="news-item">
+              <a href="${item.link}" target="_blank">• ${item.title}</a>
+            </li>
+          `).join('');
+        } else { throw new Error(); }
+      } catch (e) {
+        list.innerHTML = '<li class="news-meta">Δεν βρέθηκε σύνδεση. Πάτα τα tickers από κάτω για άμεσο έλεγχο.</li>';
+      }
+    }
+
+    // Dynamic Schedule Builder
+    function getBlocks(dayId) {
+      const t = state.tags[dayId] || [];
+      const mins = state.energy === 'low' ? 45 : state.energy === 'high' ? 90 : 75;
+      const taskName = state.wave === 'w1' ? 'Εργασία Παραγώγων (10/12)' : state.wave === 'w2' ? 'Εργασία #2 + Οικονομετρία' : 'Επανάληψη Εξεταστικής';
+      let b = [
+        { id: dayId+'_1', time: 'Πρωί 30\'', text: 'Off-screen εκκίνηση, ενυδάτωση & έλεγχος Live Wire' },
+        { id: dayId+'_2', time: `Deep ${mins}'`, text: `Focus Block: ${taskName}` }
+      ];
+      if (t.includes('uni')) b.push({ id: dayId+'_u', time: 'Ημέρα', text: 'Πανεπιστήμιο / Corporate Event' });
+      if (t.includes('shift')) b.push({ id: dayId+'_s', time: 'Βάρδια', text: 'Εργασία (5ωρο + Recovery υποδήματα)' });
+      if (t.includes('train')) b.push({ id: dayId+'_t', time: 'Προπόνηση', text: 'Μπάσκετ / Ενδυνάμωση + Αποθεραπεία' });
+      if (t.includes('game')) b.push({ id: dayId+'_g', time: 'Αγώνας', text: 'ΕΣΚΑ Match Day (Recovery Mode - Όχι βραδινό διάβασμα)' });
+      return b;
+    }
+
+    function toggleTag(dayId, tag) {
+      const arr = state.tags[dayId];
+      const i = arr.indexOf(tag);
+      if (i > -1) arr.splice(i, 1); else arr.push(tag);
+      saveAll();
+    }
+
+    function toggleDone(id) {
+      state.done[id] = !state.done[id];
+      saveAll();
+    }
+
+    // Active Recall
+    function addRecallCard() {
+      const q = document.getElementById('newQ').value.trim();
+      const a = document.getElementById('newA').value.trim();
+      if (!q || !a) return;
+      state.recall.unshift({ q, a });
+      document.getElementById('newQ').value = '';
+      document.getElementById('newA').value = '';
+      saveAll();
+    }
+
+    // Vault & Econ
+    function toggleEcon(idx) {
+      state.econ[idx] = !state.econ[idx];
+      saveAll();
+    }
+    function addVault() {
+      const text = document.getElementById('vText').value.trim();
+      if (!text) return;
+      state.vault.unshift({ tag: document.getElementById('vTag').value, text });
+      document.getElementById('vText').value = '';
+      saveAll();
+    }
+
+    function saveTomorrow() {
+      const val = document.getElementById('tomorrowInput').value.trim();
+      if (!val) return;
+      state.target = val;
+      document.getElementById('tomorrowInput').value = '';
+      saveAll();
+      alert('Ο στόχος κλείδωσε για το επόμενο πρωί!');
+    }
+
+    function copyDailyBriefPrompt() {
+      const prompt = `Καλημέρα! Ενέργεια: ${state.energy.toUpperCase()}. Στόχος ημέρας: "${state.target}". Δώσε μου: 1) Σύνοψη αγορών & γεωπολιτικής σήμερα, 2) 3 στοχευμένα βήματα για να τελειώσω το σημερινό μου Deep Work block.`;
+      navigator.clipboard.writeText(prompt);
+      alert('Το έτοιμο AI Prompt αντιγράφηκε! Κάνε το Paste στο Gemini.');
+    }
+
+    function openTab(name, el) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('view-' + name).classList.add('active');
+    }
+
+    function renderAll() {
+      const now = new Date();
+      document.getElementById('liveDate').textContent = now.toLocaleDateString('el-GR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      document.getElementById('northStarDisplay').textContent = state.target;
+      document.getElementById('waveSelect').value = state.wave;
+      updateTimerUI();
+
+      // Countdowns
+      const d1 = Math.max(0, Math.ceil((new Date('2026-12-10') - now) / 86400000));
+      const d2 = Math.max(0, Math.ceil((new Date('2027-01-17') - now) / 86400000));
+      document.getElementById('d1').textContent = d1 + 'μ';
+      document.getElementById('d2').textContent = d2 + 'μ';
+
+      // Schedule & Today Score
+      const jsDay = now.getDay();
+      const mapDay = ['sun','mon','tue','wed','thu','fri','sat'][jsDay];
+      let todayTotal = 0, todayDone = 0;
+
+      const root = document.getElementById('scheduleRoot');
+      root.innerHTML = '';
+      DAYS.forEach(d => {
+        const isToday = d.id === mapDay;
+        const blocks = getBlocks(d.id);
+        if (isToday) {
+          todayTotal = blocks.length;
+          todayDone = blocks.filter(b => state.done[b.id]).length;
+        }
+        const t = state.tags[d.id];
+        const card = document.createElement('div');
+        card.className = 'card' + (isToday ? ' today' : '');
+        card.innerHTML = `
+          <div class="card-hdr">
+            <strong style="font-size:0.95rem;">${d.name} ${isToday ? '<span style="color:var(--accent);font-size:0.75rem;">• ΣΗΜΕΡΑ</span>' : ''}</strong>
+          </div>
+          <div class="tag-row">
+            <button class="pill-btn ${t.includes('uni')?'on':''}" onclick="toggleTag('${d.id}','uni')">Σχολή/Event</button>
+            <button class="pill-btn ${t.includes('shift')?'on':''}" onclick="toggleTag('${d.id}','shift')">Βάρδια</button>
+            <button class="pill-btn ${t.includes('train')?'on':''}" onclick="toggleTag('${d.id}','train')">Προπόνηση</button>
+            <button class="pill-btn ${t.includes('game')?'on':''}" onclick="toggleTag('${d.id}','game')">Αγώνας</button>
+          </div>
+          ${blocks.map(b => `
+            <div class="task-row ${state.done[b.id]?'done':''}">
+              <input type="checkbox" ${state.done[b.id]?'checked':''} onchange="toggleDone('${b.id}')" />
+              <span class="task-time">${b.time}</span>
+              <span class="task-desc">${b.text}</span>
+            </div>
+          `).join('')}
+        `;
+        root.appendChild(card);
+      });
+
+      const pct = todayTotal ? Math.round((todayDone / todayTotal) * 100) : 0;
+      document.getElementById('execScore').textContent = `${pct}% Εκτέλεση`;
+
+      // Recall
+      document.getElementById('recallList').innerHTML = state.recall.map((r, i) => `
+        <div class="recall-card">
+          <div class="recall-q">${r.q}</div>
+          <button class="btn" style="font-size:0.74rem;" onclick="document.getElementById('ra-${i}').classList.toggle('show')">Εμφάνιση / Απόκρυψη Απάντησης</button>
+          <div class="recall-a" id="ra-${i}">${r.a}</div>
+        </div>
+      `).join('');
+
+      // Econ
+      let eDone = 0;
+      document.getElementById('econList').innerHTML = ECON_TOPICS.map((topic, i) => {
+        if (state.econ[i]) eDone++;
+        return `
+          <div class="task-row ${state.econ[i]?'done':''}">
+            <input type="checkbox" ${state.econ[i]?'checked':''} onchange="toggleEcon(${i})" />
+            <span class="task-desc">${topic}</span>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('econPct').textContent = Math.round((eDone / ECON_TOPICS.length) * 100) + '%';
+
+      // Vault
+      document.getElementById('vaultList').innerHTML = state.vault.map((v, i) => `
+        <div class="task-row" style="justify-content:space-between;">
+          <span class="task-desc"><strong style="color:var(--accent);">[${v.tag}]</strong> ${v.text}</span>
+          <button class="btn" style="padding:2px 7px;font-size:0.7rem;" onclick="state.vault.splice(${i},1);saveAll();">✕</button>
+        </div>
+      `).join('');
+    }
+
+    renderAll();
+    fetchLiveNews();
+  </script>
+</body>
+</html>
 
